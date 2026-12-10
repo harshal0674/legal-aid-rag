@@ -1,0 +1,23 @@
+[
+  {
+    "id": "rrca2001",
+    "title": "Rajasthan Rent Control Act, 2001",
+    "jurisdiction": "Rajasthan",
+    "url": "https://www.indiacode.nic.in/bitstream/123456789/18822/1/rajasthan_rent_control_act_2001_with_amendments.pdf",
+    "filename": "rajasthan_rent_control_act_2001.pdf"
+  },
+  {
+    "id": "mta2021",
+    "title": "Model Tenancy Act, 2021",
+    "jurisdiction": "Model law (not in force in Rajasthan unless adopted)",
+    "url": "https://mohua.gov.in/upload/uploadfiles/files/Model-Tenancy-Act-English-02_06_2021.pdf",
+    "filename": "model_tenancy_act_2021.pdf"
+  },
+  {
+    "id": "tpa1882",
+    "title": "Transfer of Property Act, 1882",
+    "jurisdiction": "India (central)",
+    "url": "https://www.indiacode.nic.in/bitstream/123456789/14648/1/tpa.pdf",
+    "filename": "transfer_of_property_act_1882.pdf"
+  }
+]
