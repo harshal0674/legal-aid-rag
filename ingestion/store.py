@@ -21,6 +21,7 @@ class Hit:
     url: str
     text: str
     distance: float
+    section: str = ""
 
 
 class SectionStore:
@@ -73,6 +74,7 @@ class SectionStore:
                 url=meta["url"],
                 text=text,
                 distance=distance,
+                section=meta.get("section", ""),
             )
             for chunk_id, meta, text, distance in zip(
                 result["ids"][0],

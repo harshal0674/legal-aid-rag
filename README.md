@@ -4,8 +4,8 @@ A legal information assistant for tenants in India, starting with one problem:
 getting a security deposit back. It answers only from official legal text and
 cites the exact Act and section for every claim.
 
-Status: step one. Ingestion of official Acts, section based chunking, ChromaDB
-storage, and a command line Q&A with citations.
+Status: step one (ingestion of official Acts, section based chunking, ChromaDB
+storage, command line Q&A with citations) plus citation checking.
 
 ## Setup
 
@@ -63,7 +63,11 @@ Listed in `data/sources.json`:
    protocols. Gemini is the default; swapping means adding one class.
 4. **ChromaDB with our own embeddings.** Runs in process, stores to a local folder,
    no server needed.
-5. **Safe fallback.** If nothing relevant is found, or the model says the sources
+5. **Citation check before showing an answer.** `app/verify.py` blocks an answer
+   that has no citations, cites a source number that was not retrieved, or mentions
+   a section number that does not appear in the retrieved passages. It is plain
+   Python, so the evaluation step can reuse it to count bad citations.
+6. **Safe fallback.** If nothing relevant is found, or the model says the sources
    do not cover it, the reply says so and points to a lawyer or the DLSA.
 
 ## TODO

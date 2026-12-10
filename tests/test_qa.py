@@ -59,3 +59,19 @@ def test_missing_api_key_gives_clear_error(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     with pytest.raises(RuntimeError, match="GEMINI_API_KEY"):
         config.gemini_api_key()
+
+
+def test_answer_with_invented_section_is_blocked(store):
+    answer = answer_question("return of deposit", store, FakeLLM("Section 99 says return it [1]."), k=2)
+    assert answer.sources == []
+    assert "Section 99" in answer.problems[0]
+    output = render(answer)
+    assert "could not verify the citations" in output
+    assert "Problems found:" in output
+
+
+def test_only_cited_sources_are_listed(store):
+    answer = answer_question("return of deposit", store, FakeLLM("Return it [2]."), k=2)
+    output = render(answer)
+    assert "[2] Example Tenancy Act" in output
+    assert "[1] Example Tenancy Act" not in output

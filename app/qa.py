@@ -6,12 +6,17 @@ exact Act and section. The model never types a section number itself, so it
 cannot invent one in the citation list.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from app.providers import LLM
+from app.verify import verify
 from ingestion.store import Hit, SectionStore
 
 DISCLAIMER = "This is legal information, not legal advice."
+BLOCKED = (
+    "I could not verify the citations in the answer, so I am not showing it. "
+    "Please consult a lawyer or your District Legal Services Authority (DLSA)."
+)
 NOT_COVERED = (
     "The loaded documents do not cover this question. Please consult a lawyer "
     "or your District Legal Services Authority (DLSA)."
@@ -36,6 +41,8 @@ Answer:"""
 class Answer:
     text: str
     sources: list[Hit]
+    cited: list[int] = field(default_factory=list)
+    problems: list[str] = field(default_factory=list)
 
 
 def format_sources(hits: list[Hit]) -> str:
@@ -49,15 +56,26 @@ def answer_question(question: str, store: SectionStore, llm: LLM, k: int = 4) ->
     reply = llm.generate(PROMPT.format(sources=format_sources(hits), question=question)).strip()
     if not reply or "NOT_COVERED" in reply:
         return Answer(text=NOT_COVERED, sources=[])
-    return Answer(text=reply, sources=hits)
+    check = verify(reply, hits)
+    if not check.ok:
+        # Block rather than show a possibly wrong legal claim. Keep the reasons
+        # so the user (and later the logs and evaluation) can see why.
+        return Answer(text=BLOCKED, sources=[], problems=check.problems)
+    return Answer(text=reply, sources=hits, cited=check.cited)
 
 
 def render(answer: Answer) -> str:
     lines = [answer.text, ""]
-    if answer.sources:
+    if answer.problems:
+        lines.append("Problems found:")
+        lines.extend(f"  {problem}" for problem in answer.problems)
+        lines.append("")
+    if answer.cited:
+        # Only list the sources the answer actually used, keeping their numbers.
         lines.append("Sources:")
-        for i, hit in enumerate(answer.sources, start=1):
-            lines.append(f"  [{i}] {hit.citation}")
+        for n in answer.cited:
+            hit = answer.sources[n - 1]
+            lines.append(f"  [{n}] {hit.citation}")
             lines.append(f"      {hit.url}")
         lines.append("")
     lines.append(DISCLAIMER)
