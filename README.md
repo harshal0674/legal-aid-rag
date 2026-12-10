@@ -48,9 +48,10 @@ Tests use a made up Act and an offline embedder, so they need no key and no netw
 Listed in `data/sources.json`:
 
 1. Rajasthan Rent Control Act, 2001 (India Code)
-2. Model Tenancy Act, 2021 (Ministry of Housing and Urban Affairs). A model law: it
-   applies in a state only if that state adopts it.
-3. Transfer of Property Act, 1882 (India Code), for the general law on leases.
+2. Transfer of Property Act, 1882 (India Code), for the general law on leases.
+
+The Model Tenancy Act, 2021 was dropped for now because its official MoHUA link
+returns 404. It is a model law that applies in a state only if that state adopts it.
 
 ## Design choices
 
@@ -74,5 +75,6 @@ Listed in `data/sources.json`:
 
 1. Check the section regex against each real PDF after `fetch` and fix any Act whose
    layout differs (the regex was written from the standard India Code format).
-2. Find which sections of the Rajasthan Rent Control Act, 2001 deal with deposits or
+2. Add the Model Tenancy Act, 2021 back once MoHUA restores an official link.
+3. Find which sections of the Rajasthan Rent Control Act, 2001 deal with deposits or
    advance rent. Not yet confirmed from the text.
